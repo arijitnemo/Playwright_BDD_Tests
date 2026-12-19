@@ -1,0 +1,25 @@
+{
+  "name": "playwright-bdd-tests",
+  "version": "1.0.0",
+  "description": "Playwright TypeScript test automation project",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "report": "playwright show-report"
+  },
+  "keywords": [
+    "playwright",
+    "typescript",
+    "bdd",
+    "testing"
+  ],
+  "license": "ISC",
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "@types/node": "^22.0.0",
+    "playwright": "^1.66.1",
+    "playwright-bdd": "^8.0.0",
+    "typescript": "^5.7.0"
+  }
+}
