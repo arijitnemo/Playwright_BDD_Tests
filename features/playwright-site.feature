@@ -10,6 +10,7 @@ Feature: Playwright Official Website Practice
   Scenario: Verify Playwright homepage title and hero section
     Then the page title should contain "Playwright"
     And the hero heading should be visible
+    And the hero heading should contain "Playwright enables reliable web automation"
     And the "Get started" link should be visible
 
   @navigation
@@ -26,8 +27,9 @@ Feature: Playwright Official Website Practice
     Examples:
       | navItem   | expectedPath      |
       | Docs      | /docs/intro       |
+      | MCP       | /mcp/introduction |
+      | CLI       | /agent-cli/introduction |
       | API       | /docs/api/class-playwright |
-      | Community | /community/welcome |
 
   @search
   Scenario: Search for a topic in documentation
