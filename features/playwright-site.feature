@@ -1,4 +1,4 @@
-Feature: Playwright Official Website Practice with AI Self-Healing
+Feature: Playwright Official Website Practice with Ollama based Self-Healing
   As a visitor to the Playwright official website
   I want to navigate, search documentation, and interact with site controls
   So that I can learn about Playwright and find relevant guides
