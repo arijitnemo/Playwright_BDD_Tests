@@ -4,7 +4,7 @@ First: Ollama local AI model setup in system:
 brew install ollama
 
 # Start Ollama in local
-start: ollama serve
+ollama serve
 
 # Pull Models in local on another terminal tab:
 ollama pull llama3.2 (smaller model), 
@@ -25,7 +25,9 @@ npm install dotenv --save-dev
 
 # Create local .env file with below:
 LLM_API_URL=http://localhost:11434/v1/chat/completions
+
 LLM_MODEL=qwen2.5-coder:7b
+
 LLM_API_KEY=ollama
 
 use baseURL from playwright.config.ts
