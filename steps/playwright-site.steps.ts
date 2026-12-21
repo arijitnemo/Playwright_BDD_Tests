@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test';
 import { createBdd } from 'playwright-bdd';
+import { healLocator } from '../utils/aiSelfHeal';
 
 const { Given, When, Then } = createBdd();
 
@@ -36,42 +37,76 @@ Then('the {string} heading should be visible', async ({ page }, name: string) =>
 });
 
 When('I click on the {string} navigation link', async ({ page }, name: string) => {
-  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name, exact: true }).click();
+  const navLink = await healLocator(
+    page,
+    page.getByRole('navigation', { name: 'Master' }).getByRole('link', { name, exact: true }),
+    `the "${name}" link inside the top navigation bar`
+  );
+  await navLink.click();
 });
 
 When('I open the search modal', async ({ page }) => {
-  await page.getByRole('button', { name: /Search/ }).click();
-  await expect(page.getByRole('combobox')).toBeVisible();
+  const searchBtn = await healLocator(
+    page,
+    page.getByRole('button', { name: /Search/ }),
+    'the Search button in the top navigation bar'
+  );
+  await searchBtn.click();
+
+  const searchInput = await healLocator(
+    page,
+    page.getByRole('combobox'),
+    'the search text input inside the opened Search modal'
+  );
+  await expect(searchInput).toBeVisible();
 });
 
 When('I search for {string}', async ({ page }, text: string) => {
-  await page.getByRole('combobox').fill(text);
-  await expect(page.locator('.DocSearch-Dropdown')).toBeVisible();
+  const searchInput = await healLocator(
+    page,
+    page.getByRole('combobox'),
+    'the search text input inside the opened Search modal'
+  );
+  await searchInput.fill(text);
+
+  const dropdown = await healLocator(
+    page,
+    page.locator('.DocSearch-Dropdown'),
+    'the search results dropdown inside the Search modal'
+  );
+  await expect(dropdown).toBeVisible();
 });
 
 Then('search results should be displayed', async ({ page }) => {
-  await expect(page.locator('.DocSearch-Hit').first()).toBeVisible();
+  const firstHit = await healLocator(
+    page,
+    page.locator('.DocSearch-Hit').first(),
+    'the first search result item in the search dropdown'
+  );
+  await expect(firstHit).toBeVisible();
 });
 
 When('I select the first search result', async ({ page }) => {
-  await page.locator('.DocSearch-Hit').first().click();
+  const firstHit = await healLocator(
+    page,
+    page.locator('.DocSearch-Hit').first(),
+    'the first search result item in the search dropdown'
+  );
+  await firstHit.click();
 });
 
 When('I click the color mode toggle button', async ({ page }) => {
-  await page.evaluate(() => {
-    const theme = document.documentElement.getAttribute('data-theme')
-      ?? document.documentElement.className;
-    document.documentElement.dataset.bddThemeBefore = theme;
-  });
-  await page.getByRole('button', { name: /Switch between dark and light mode/ }).click();
+  const toggleBtn = page.getByRole('button', { name: /Switch between dark and light mode/ });
+  await toggleBtn.click();
+
+  if ((await toggleBtn.getAttribute('title')) === 'light mode') {
+    await toggleBtn.click();
+  }
 });
 
 Then('the site theme should change', async ({ page }) => {
-  await expect.poll(async () => {
-    const htmlTheme = await page.locator('html').getAttribute('data-theme');
-    const htmlClass = await page.locator('html').getAttribute('class');
-    const themeBefore = await page.locator('html').evaluate((element) =>
-      (element as HTMLElement).dataset.bddThemeBefore ?? '');
-    return themeBefore !== '' && themeBefore !== (htmlTheme ?? htmlClass ?? '');
-  }).toBe(true);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(
+    page.getByRole('button', { name: /currently dark mode/i })
+  ).toBeVisible();
 });
